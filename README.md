@@ -103,7 +103,7 @@ GDDI.provide_factory(&"enemy", func() -> Enemy:
 )
 
 GDDI.provide_lazy(&"profile", func() -> PlayerProfile:
-    return PlayerProfile.load_or_create()
+    return PlayerProfile.new()
 )
 
 var new_enemy: Enemy = GDDI.inject(&"enemy")
@@ -130,7 +130,7 @@ Factory arguments are passed to the callable through `inject()` or `injectv()`:
 
 ```gdscript
 GDDI.provide_factory(&"weapon", func(weapon_id: String) -> Weapon:
-    return Weapon.create(weapon_id)
+    return Weapon.new(weapon_id)
 )
 
 var sword: Weapon = GDDI.inject(&"weapon", "sword")
@@ -169,6 +169,13 @@ if GDDI.has(&"audio"):
 
 var provider_keys: PackedStringArray = GDDI.get_provider_list()
 ```
+
+## Roadmap
+
+- C# support
+- Adding full supports for <b>Godot 4.x</b>
+- Async providers / injection
+- Scope based providers
 
 ## Contributing
 
