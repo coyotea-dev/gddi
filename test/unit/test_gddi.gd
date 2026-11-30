@@ -4,7 +4,6 @@ func before_all():
 	var node: Node = Node.new()
 	node.name = 'Nested'
 	GDDI.add_child(node)
-	# GDDI.set_log_level(GDDI.LogLevel.NONE)
 
 func after_each():
 	GDDI.clear()
@@ -18,6 +17,11 @@ func test_my_gddi_init_registers_its_dependency():
 	assert_true(initializer_paths.has('res://test/scripts/my_gddi_init.gd'))
 	assert_true(GDDI.has(&'initializer_test_value'))
 	assert_eq(GDDI.inject(&'initializer_test_value'), 'initialized')
+	assert_eq(GDDI.inject(&'initializer_ready_value'), 'on_ready_initialized')
+	assert_true(initializer_paths.has('res://test/scripts/your_gddi_init.gd'))
+	assert_eq(GDDI.inject(&'your_ready_test'), 'initialized: hi mom!')
+	assert_null(MyAutoload.on_enter_initialized)
+	assert_eq(MyAutoload.on_ready_initialized, GDDI.inject(&'your_ready_test'))
 
 func test_provide_node():
 	var node: Node = Node.new()

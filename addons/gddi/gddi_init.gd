@@ -3,5 +3,8 @@
 class_name GDDInit
 extends RefCounted
 
+## Register startup dependencies.
+func _registering_dependencies(di: DI) -> void: pass
 
-@abstract func _registering_dependencies(di: DI) -> void
+## Post initialization callback, after each startup dependency was registered.
+func _ready(di: DI) -> void: pass

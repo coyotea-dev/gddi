@@ -42,12 +42,13 @@ func set_log_level(level: GDDILogger.LogLevel) -> void:
 	GDDILogger.current_log_level = level
 	GDDILogger.debug("Log level set to %s." % GDDILogger.LogLevel.keys()[level])
 
-func _init() -> void:
+func _enter_tree() -> void:
 	if ProjectSettings.get_setting(_VERBOSE_SETTING, false):
 		GDDILogger.current_log_level = GDDILogger.LogLevel.DEBUG if OS.has_feature('debug') else GDDILogger.LogLevel.WARNING
 	else:
 		GDDILogger.current_log_level = GDDILogger.LogLevel.NONE
 
+	var initializers: Dictionary[String, GDDInit] = {}
 	var paths: PackedStringArray = ProjectSettings.get_setting(_INITIALIZERS_SETTING, PackedStringArray())
 	GDDILogger.debug("Loading %d configured initializer(s)." % paths.size())
 	for path in paths:
@@ -60,8 +61,16 @@ func _init() -> void:
 			GDDILogger.error("Failed to load initializer '%s'." % path)
 			continue
 		var init: GDDInit = script.new()
-		init._registering_dependencies(self)
+		init.call('_registering_dependencies', self)
 		GDDILogger.info("Initialized dependencies from '%s'." % path)
+		initializers.set(path, init)
+
+	GDDILogger.debug("Running initializer ready callbacks.")
+	for path in initializers:
+		var init: GDDInit = initializers.get(path)
+		GDDILogger.debug("Calling ready callback for '%s'." % path)
+		init.call('_ready', self)
+		GDDILogger.info("Ready callback completed for '%s'." % path)
 
 ## Returns whether a provider is registered under [param key].
 func has(key: StringName) -> bool:
