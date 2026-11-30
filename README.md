@@ -141,10 +141,19 @@ An initializer script can register providers during autoload startup. Add its `r
 ```gdscript
 extends GDDInit
 
+# Register startup dependencies
 func _registering_dependencies(di: DI) -> void:
-    di.provide_factory(&"settings", func():
+    di.provide_lazy(&"settings", func():
         return GameSettings.new()
     )
+
+# Called upon each dependency registered
+func _ready(di: DI) -> void:
+    # Safely inject any startup dependency
+    var settings : GameSettings = di.inject(&"settings")
+    var prefs : Preferences = di.inject(&"user_preferences")
+
+    settings.set_music_volume(prefs.music_volume)
 ```
 
 ### Logging
